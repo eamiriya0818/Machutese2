@@ -6,7 +6,7 @@
   <!-- head 儲存網頁資訊、樣式及瀏覽器設定，不是主要可見內容。 -->
   <meta charset="UTF-8"><!-- UTF-8 可正確呈現繁體中文。 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- 配合手機螢幕寬度縮放。 -->
-  <meta name="description" content="《跟著媽祖學華語》以白沙屯媽祖進香文化為核心，結合華語教材、在地文化與多模態學習的專題成果展示網站。"><!-- 搜尋引擎摘要。 -->
+  <meta name="description" content="《跟著媽祖學華語》以白沙屯媽祖進香文化為核心，結合華語教材、在地文化與多模態學習的B2 華語文化學習網站。"><!-- 搜尋引擎摘要。 -->
   <meta name="theme-color" content="#29231f"><!-- 行動瀏覽器的主題色。 -->
   <title>跟著媽祖學華語｜文化與語言的旅程</title><!-- 瀏覽器分頁標題。 -->
   <style>
@@ -203,6 +203,18 @@
       .book-cover .cover-title { font-size:31px; } /* 手機書名縮小。 */
       .footer-inner { align-items:flex-start; flex-direction:column; } /* 頁尾資訊改直排。 */
     }
+    /* 新增：文化閱讀、生詞及選擇題的外觀。 */
+    .study-reading { font-size:18px; line-height:2; margin:0; }
+    .study-photo { min-height:240px; display:grid; place-items:center; background:var(--paper-deep); color:var(--muted); }
+    .study-words { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+    .study-words details { background:#fffaf2; border:1px solid var(--line); padding:14px; }
+    .study-words summary { cursor:pointer; color:var(--red); font-weight:bold; }
+    .study-question { min-width:0; margin:20px 0; padding:20px; border:1px solid var(--line); background:#fffaf2; }
+    .study-question legend { font-weight:bold; padding:0 8px; }
+    .study-question label { display:block; padding:7px 0; cursor:pointer; }
+    .check-answer { background:var(--red); color:white; border:0; padding:8px 18px; cursor:pointer; margin-top:12px; }
+    .answer-feedback { margin:10px 0 0; }
+    .book-info .btn:not(.primary), .media-panel .btn { color:var(--red-dark); }
   </style>
 </head>
 <body><!-- body 是瀏覽器真正顯示的網頁內容。 -->
@@ -213,9 +225,14 @@
       <div><div class="brand-name">跟著媽祖學華語</div><span class="brand-en">MAZU CULTURE × CHINESE LEARNING</span></div><!-- 中英文網站名稱。 -->
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="開啟導覽選單" aria-expanded="false">選單 ☰</button><!-- 手機版選單開關，JS 會切換 aria-expanded。 -->
-    <nav class="nav" id="mainNav"><!-- 導覽列：每個 href 對應頁面中的區段 id。 -->
-      <a href="#about">專題理念</a><a href="#process">製作歷程</a><a href="#textbook">教材導覽</a>
-      <a href="#culture">文化探索</a><a href="#multimedia">多模態學習</a><a href="#achievement">教學成果</a>
+    <nav class="nav" id="mainNav">
+      <!-- 修改導覽列文字時，請保留 href 對應的章節名稱。 -->
+      <a href="#home">首頁</a>
+      <a href="#mazu">認識媽祖</a>
+      <a href="#temple">宮廟文化</a>
+      <a href="#gongtian">白沙屯拱天宮</a>
+      <a href="#pilgrimage">白沙屯進香</a>
+      <a href="#textbook">開始學習</a>
     </nav>
   </header>
   <main><!-- main 包含本頁主要內容。 -->
@@ -223,19 +240,20 @@
     <section class="hero" id="home">
       <!-- 三張主視覺圖片：更換 src 路徑即可替換照片。 -->
       <div class="hero-slides" id="heroSlides" aria-label="白沙屯媽祖進香照片輪播">
-        <img class="hero-slide active" src="IMG_7665.jpg"alt="白沙屯媽祖進香照片一" fetchpriority="high">
-        <img class="hero-slide" src="IMG_7678.jpg" alt="白沙屯媽祖進香照片二" loading="lazy">
-        <img class="hero-slide" src="IMG_7830.jpg" alt="白沙屯媽祖進香照片三" loading="lazy">
+        <img class="hero-slide active" src="IMG_7590.jpg" alt="白沙屯媽祖進香照片一" fetchpriority="high">
+        <img class="hero-slide" src="IMG_7665.jpg" alt="白沙屯媽祖進香照片二" loading="lazy">
+        <img class="hero-slide" src="IMG_7665.jpg" alt="白沙屯媽祖進香照片三" loading="lazy">
       </div>
       <!-- 遮罩讓前方白色標題清楚可讀。 -->
       <div class="hero-overlay" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="eyebrow">LOCAL CULTURE · CHINESE LANGUAGE</div><!-- 英文小標。 -->
-        <h1>跟著媽祖<br>學華語<span>從語言出發，走進臺灣文化</span></h1><!-- br 強制換行；span 用於副標樣式。 -->
-        <p class="hero-copy">以白沙屯媽祖進香文化為起點，將在地故事轉化為華語學習素材。<br>透過文字、影像、聲音與實地紀錄，讓語言學習連結真實的文化經驗。</p><!-- 首頁簡介。 -->
+        <h1>跟著媽祖<br>學華語<span>一起去進香吧!</span></h1><!-- br 強制換行；span 用於副標樣式。 -->
+        <p class="hero-copy">你認識媽祖嗎？一起走進臺灣的廟宇
+            與進香文化，認識臺灣。</p><!-- 首頁簡介。 -->
         <div class="hero-actions"><!-- 首頁的兩個跳轉按鈕。 -->
-          <a class="btn primary" href="#textbook">探索教材 <span>↗</span></a>
-          <a class="btn" href="#about">認識本專題 <span>＋</span></a>
+          <a class="btn primary" href="#mazu">開始探索 <span>↗</span></a>
+          <a class="btn" href="#textbook">開始學習 <span>＋</span></a>
         </div>
       </div>
       <!-- 左右箭頭與圓點按鈕，供使用者手動選擇照片。 -->
@@ -244,47 +262,157 @@
         <div class="hero-dots" id="heroDots" aria-label="選擇輪播照片"></div>
         <button class="hero-arrow" id="heroNext" type="button" aria-label="下一張照片">❯</button>
       </div>
-      <div class="hero-index">2026/4~2026/12</div><!-- 左下角年份。 -->
-      <div class="hero-note">跟著學最道地的華語</div><!-- 右下角直排標語。 -->
     </section>
-    <!-- 02：專題理念與三大核心。 -->
-    <section class="section" id="about">
-      <div class="container intro-grid"><!-- 左右雙欄：左文字、右圖片。 -->
-        <div>
-          <div class="section-kicker">01 / ABOUT THE PROJECT</div>
-          <h2 class="section-title">讓在地文化<br>成為華語教室的一部分。</h2>
-          <p class="section-lead">《跟著媽祖學華語》以白沙屯媽祖進香為主題，嘗試將臺灣在地信仰、生活文化與華語教學結合，發展具有地方特色的文化教材。網站延伸教材內容，整理專題製作紀錄與多模態學習資源，提供學習者及教學者參考。</p>
-          <div class="stats"><!-- 三個專題核心項目。 -->
-            <div class="stat"><b>文化</b><span>在地信仰與生活脈絡</span></div>
-            <div class="stat"><b>語言</b><span>詞彙、課文與溝通應用</span></div>
-            <div class="stat"><b>媒介</b><span>文字、圖片、影音整合</span></div>
-          </div>
+    <!-- 文化學習 1：認識媽祖。可直接修改下方標題、文章、生詞與題目。 -->
+    <section class="section culture-study" id="mazu" >
+      <div class="container">
+        <div class="section-kicker">01 / Culture Learning </div>
+        <h2 class="section-title">認識媽祖</h2>
+        <div class="intro-grid">
+          <!-- 文章內容：修改 p 標籤內的文字即可。 -->
+          <p class="study-reading">媽祖原本的名字是林默娘，出生於福建湄洲,她很聰明而且能預知天氣變化。傳說中媽祖能保佑出海捕魚的村民平平安安。於是大家稱媽祖為海上女神。</p>
+          <!-- 圖片預留位置：目前不載入新圖片。 -->
+          <div class="study-photo">還未補上媽祖圖片</div>
         </div>
-        <div class="intro-art"><!-- 右側實景照片，圖片不存在時改顯示提示。 -->
-          <img src="images/about-baishatun.jpg" alt="白沙屯在地文化照片" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><!-- onerror 是圖片載入失敗時執行的 JS。 -->
-          <div class="image-placeholder" style="display:none"><div><strong>白沙屯・文化現場</strong><small>請將團隊實際拍攝的白沙屯照片放入 images/about-baishatun.jpg</small></div></div><!-- 備用提示。 -->
-          <div class="art-caption">BAISHATUN · MIAOLI, TAIWAN</div><!-- 照片右下角標籤。 -->
+        <h3>重點詞彙（點擊展開）</h3>
+        <div class="study-words">
+          <details><summary>媽祖</summary><p>漢語拼音<br>還未補充</p></details>
+          <details><summary>預知</summary><p>漢語拼音<br>還未補充</p></details>
+          <details><summary>保佑</summary><p>漢語拼音<br>還未補充</p></details>
+          <details><summary>生詞</summary><p>漢語拼音<br>還未補充</p></details>
+          <details><summary>生詞</summary><p>漢語拼音<br>還未補充</p></details>
+          <details><summary>生詞</summary><p>漢語拼音<br>還未補充</p></details>
         </div>
+        <h3>試試看</h3>
+        <!-- data-correct="true" 代表正確選項；data-explain 是答案解析。 -->
+        <fieldset class="study-question" data-explain="文章提到媽祖能守護出海的人。">
+          <legend>1. *太難*早期沿海居民為什麼祭拜媽祖？</legend>
+          <label><input type="radio" name="mazu-1" data-correct="true"> 希望出海平安</label>
+          <label><input type="radio" name="mazu-1" data-correct="false"> 希望增加土地</label>
+          <label><input type="radio" name="mazu-1" data-correct="false"> 希望學習航海技術</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="study-question" data-explain="媽祖信仰逐漸與地方生活及家庭平安產生連結。">
+          <legend>2. 媽祖信仰來到臺灣後，有什麼變化？</legend>
+          <label><input type="radio" name="mazu-2" data-correct="false"> 只在海上流傳</label>
+          <label><input type="radio" name="mazu-2" data-correct="true"> 逐漸融入地方生活</label>
+          <label><input type="radio" name="mazu-2" data-correct="false"> 不再有人祭拜</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
       </div>
     </section>
-    <!-- 03：專題製作歷程。 -->
-    <section class="section dark-section" id="process">
+    <!-- 文化學習 2：走進臺灣宮廟。可直接修改下方標題、文章、生詞與題目。 -->
+    <section class="section culture-study" id="temple" style="background:#eee5d8">
       <div class="container">
-        <div class="section-kicker">02 / PROJECT JOURNEY</div>
-        <h2 class="section-title">從發想到實踐，<br>一步步完成文化教材。</h2>
-        <p class="section-lead">專題歷程包含主題發想、資料蒐集、文化踏查、教材編寫與課程試教。以下為可依實際進度補充日期、照片及成果的歷程架構。</p>
-        <div class="timeline"><!-- 四階段時間軸。 -->
-          <div class="timeline-item"><span class="timeline-no">STEP 01</span><h3>主題發想</h3><p>確立白沙屯媽祖進香作為在地文化教材主題，討論學習對象與設計方向。</p></div>
-          <div class="timeline-item"><span class="timeline-no">STEP 02</span><h3>資料蒐集與踏查</h3><p>整理媽祖信仰、進香文化及地方資料，蒐集現場影像與文化素材。</p></div>
-          <div class="timeline-item"><span class="timeline-no">STEP 03</span><h3>教材編寫與設計</h3><p>編寫課文、生詞、語法及練習，結合圖像與多媒體內容。</p></div>
-          <div class="timeline-item"><span class="timeline-no">STEP 04</span><h3>課程試教與修正</h3><p>進行教學實踐，參考學生反應及教師回饋調整教材與教學活動。</p></div>
+        <div class="section-kicker">02 / CULTURE LEARNING · B2</div>
+        <h2 class="section-title">跟著媽祖一起走進廟裡</h2>
+        <div class="intro-grid">
+          <!-- 文章內容：修改 p 標籤內的文字即可。 -->
+          <p class="study-reading">
+           在台灣有一個笑話是*廟比便利商店還多,對台灣人來說廟非常重要,通常去廟裡是為了拜拜<br>什麼是拜拜呢?
+          當你遇到不開心的事或者家人生病覺得擔心
+          </p>
+          <!-- 圖片預留位置：目前不載入新圖片。 -->
+          <div class="study-photo">實拍照片預留位置</div>
         </div>
+        <h3>重點詞彙（點擊展開）</h3>
+        <div class="study-words">
+          <details><summary>祭拜</summary><p>jì bài<br>以宗教儀式向神明或祖先表達敬意</p></details>
+          <details><summary>供品</summary><p>gòng pǐn<br>祭拜時準備的物品</p></details>
+          <details><summary>信眾</summary><p>xìn zhòng<br>信奉某種宗教的人</p></details>
+        </div>
+        <h3>閱讀小練習</h3>
+        <!-- data-correct="true" 代表正確選項；data-explain 是答案解析。 -->
+        <fieldset class="study-question" data-explain="宮廟也可能是地方居民交流的空間。">
+          <legend>1. 根據文章，宮廟除了祭拜還可能有什麼功能？</legend>
+          <label><input type="radio" name="temple-1" data-correct="true"> 地方居民交流</label>
+          <label><input type="radio" name="temple-1" data-correct="false"> 只能購買商品</label>
+          <label><input type="radio" name="temple-1" data-correct="false"> 專門提供住宿</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="study-question" data-explain="各宮廟規定可能不同，應尊重現場習俗。">
+          <legend>2. 參觀不熟悉的宮廟時，應該怎麼做？</legend>
+          <label><input type="radio" name="temple-2" data-correct="false"> 一律使用相同儀式</label>
+          <label><input type="radio" name="temple-2" data-correct="true"> 留意告示並尊重信眾</label>
+          <label><input type="radio" name="temple-2" data-correct="false"> 不必注意現場規定</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+      </div>
+    </section>
+    <!-- 文化學習 3：認識白沙屯拱天宮。可直接修改下方標題、文章、生詞與題目。 -->
+    <section class="section culture-study" id="gongtian" >
+      <div class="container">
+        <div class="section-kicker">03 / CULTURE LEARNING · B2</div>
+        <h2 class="section-title">認識白沙屯拱天宮</h2>
+        <div class="intro-grid">
+          <!-- 文章內容：修改 p 標籤內的文字即可。 -->
+          <p class="study-reading">白沙屯拱天宮位於苗栗縣通霄鎮，是白沙屯媽祖信仰的重要中心。每年進香活動吸引許多信眾參與。對地方居民而言，宮廟除了具有宗教意義，也與地方認同及生活經驗密切相關。</p>
+          <!-- 圖片預留位置：目前不載入新圖片。 -->
+          <div class="study-photo">實拍照片預留位置</div>
+        </div>
+        <h3>重點詞彙（點擊展開）</h3>
+        <div class="study-words">
+          <details><summary>位於</summary><p>wèi yú<br>在某個地點</p></details>
+          <details><summary>認同</summary><p>rèn tóng<br>對某個群體或文化具有歸屬感</p></details>
+          <details><summary>密切</summary><p>mì qiè<br>關係非常接近</p></details>
+        </div>
+        <h3>閱讀小練習</h3>
+        <!-- data-correct="true" 代表正確選項；data-explain 是答案解析。 -->
+        <fieldset class="study-question" data-explain="白沙屯拱天宮位於苗栗縣通霄鎮。">
+          <legend>1. 白沙屯拱天宮位於哪裡？</legend>
+          <label><input type="radio" name="gongtian-1" data-correct="false"> 雲林縣北港鎮</label>
+          <label><input type="radio" name="gongtian-1" data-correct="true"> 苗栗縣通霄鎮</label>
+          <label><input type="radio" name="gongtian-1" data-correct="false"> 臺北市</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+      </div>
+    </section>
+    <!-- 文化學習 4：跟著白沙屯媽祖進香。可直接修改下方標題、文章、生詞與題目。 -->
+    <section class="section culture-study" id="pilgrimage" style="background:#eee5d8">
+      <div class="container">
+        <div class="section-kicker">04 / CULTURE LEARNING · B2</div>
+        <h2 class="section-title">跟著白沙屯媽祖進香</h2>
+        <div class="intro-grid">
+          <!-- 文章內容：修改 p 標籤內的文字即可。 -->
+          <p class="study-reading">白沙屯媽祖進香是從白沙屯拱天宮前往雲林北港朝天宮的宗教活動。參與進香的信眾常被稱為香燈腳。進香路線並非事先完全固定，參與者需要配合神轎行進。沿途也常有人提供飲水、食物等補給，展現地方居民互相協助的精神。</p>
+          <!-- 圖片預留位置：目前不載入新圖片。 -->
+          <div class="study-photo">實拍照片預留位置</div>
+        </div>
+        <h3>重點詞彙（點擊展開）</h3>
+        <div class="study-words">
+          <details><summary>進香</summary><p>jìn xiāng<br>前往宮廟進行宗教參拜的活動</p></details>
+          <details><summary>香燈腳</summary><p>xiāng dēng jiǎo<br>參與進香的信眾</p></details>
+          <details><summary>補給</summary><p>bǔ jǐ<br>補充旅途中需要的物資</p></details>
+        </div>
+        <h3>閱讀小練習</h3>
+        <!-- data-correct="true" 代表正確選項；data-explain 是答案解析。 -->
+        <fieldset class="study-question" data-explain="參與者需要配合神轎行進。">
+          <legend>1. 白沙屯進香路線有什麼特色？</legend>
+          <label><input type="radio" name="pilgrimage-1" data-correct="false"> 事先完全固定</label>
+          <label><input type="radio" name="pilgrimage-1" data-correct="false"> 只能搭車前往</label>
+          <label><input type="radio" name="pilgrimage-1" data-correct="true"> 並非事先完全固定</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="study-question" data-explain="補給是補充旅途中需要的物資。">
+          <legend>2. 沿途提供飲水和食物屬於哪一種行為？</legend>
+          <label><input type="radio" name="pilgrimage-2" data-correct="true"> 補給</label>
+          <label><input type="radio" name="pilgrimage-2" data-correct="false"> 祭拜</label>
+          <label><input type="radio" name="pilgrimage-2" data-correct="false"> 出發</label>
+          <button type="button" class="check-answer">確認答案</button>
+          <p class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
       </div>
     </section>
     <!-- 04：教材介紹、PDF 按鈕與單元。 -->
     <section class="section" id="textbook">
       <div class="container">
-        <div class="section-kicker">03 / TEXTBOOK</div>
+        <div class="section-kicker">05 / TEXTBOOK</div>
         <h2 class="section-title">教材導覽</h2>
         <p class="section-lead">從文化情境出發，透過課文與語言任務，引導學習者理解臺灣信仰文化，並將新學到的華語運用於溝通情境。</p>
         <div class="book-layout"><!-- 左側書封、右側書籍介紹。 -->
@@ -296,7 +424,7 @@
           </div>
           <div class="book-info">
             <h3>《跟著媽祖學華語》</h3>
-            <p class="section-lead">本教材以白沙屯媽祖信仰及進香活動為文化主軸，將文化知識與華語學習目標結合。可在此放入正式電子書、單元資訊及延伸學習檔案。</p>
+            <p class="section-lead">本教材以白沙屯媽祖信仰及進香活動為文化主軸，將文化知識與華語學習目標結合。接下來可透過正式電子教材進行延伸學習。</p>
             <ul class="feature-list"><!-- ul 為無序清單，li 為每個項目。 -->
               <li>文化主題：媽祖信仰、進香活動與地方文化。</li>
               <li>語言學習：主題詞彙、課文理解、句型及情境應用。</li>
@@ -318,23 +446,10 @@
         <p class="notice">以上單元名稱為網站初始示意，請依正式教材的課次、課文與學習目標修改。</p>
       </div>
     </section>
-    <!-- 05：文化探索，三張主題卡片。 -->
-    <section class="section" id="culture" style="background:#eee5d8"><!-- style 是只套用於本元素的行內 CSS。 -->
-      <div class="container">
-        <div class="section-kicker">04 / CULTURAL EXPLORATION</div>
-        <h2 class="section-title">文化探索</h2>
-        <p class="section-lead">文化內容可依教材單元整理成主題專區，讓學習者先建立背景知識，再回到課文理解語言如何描述文化經驗。</p>
-        <div class="cards"><!-- 三張卡片共用 .card 樣式。 -->
-          <article class="card"><div class="card-media"><img src="images/culture-mazu.jpg" alt="媽祖信仰照片" onerror="this.style.display='none'"></div><div class="card-body"><span class="card-tag">BELIEF / 信仰</span><h3>媽祖信仰</h3><p>介紹媽祖信仰的文化背景、神祇形象及其在臺灣社會中的意義。</p><a class="text-link" href="#gallery">查看文化影像　↗</a></div></article>
-          <article class="card"><div class="card-media"><img src="images/culture-pilgrimage.jpg" alt="媽祖進香活動照片" onerror="this.style.display='none'"></div><div class="card-body"><span class="card-tag">PILGRIMAGE / 進香</span><h3>進香文化</h3><p>從徒步進香、香燈腳與沿途互動，認識活動中的參與方式與文化現象。</p><a class="text-link" href="#gallery">查看進香影像　↗</a></div></article>
-          <article class="card"><div class="card-media"><img src="images/culture-local.jpg" alt="白沙屯地方景觀照片" onerror="this.style.display='none'"></div><div class="card-body"><span class="card-tag">LOCAL / 在地</span><h3>白沙屯地方文化</h3><p>結合地方景點、交通與生活場景，延伸華語學習者對地方的認識。</p><a class="text-link" href="#gallery">查看地方影像　↗</a></div></article>
-        </div>
-      </div>
-    </section>
     <!-- 06：多模態學習，包含影片、媒體說明及音訊播放器。 -->
     <section class="section" id="multimedia">
       <div class="container">
-        <div class="section-kicker">05 / MULTIMODAL LEARNING</div>
+        <div class="section-kicker">06 / MULTIMODAL LEARNING</div>
         <h2 class="section-title">讓文化被看見、聽見，也能被理解。</h2>
         <p class="section-lead">多模態學習區整合文字、靜態影像、動態影片與聲音。建議每項媒介都搭配明確的學習任務，協助學習者從觀察進一步發展文化理解與語言表達。</p>
         <div class="media-panel">
@@ -359,66 +474,14 @@
         </div>
       </div>
     </section>
-    <!-- 07：田野相簿，data-category 供 JS 篩選，data-caption 供圖片放大說明。 -->
-    <section class="section" id="gallery" style="background:#eee5d8">
-      <div class="container">
-        <div class="section-kicker">06 / FIELDWORK GALLERY</div>
-        <h2 class="section-title">走進現場，留下文化紀錄。</h2>
-        <p class="section-lead">這裡適合放入團隊實地踏查、進香紀錄、教材製作與教學現場的照片。點選圖片可放大瀏覽。</p>
-        <div class="gallery-tools">
-          <div class="filter-group" aria-label="照片分類"><!-- data-filter 的值與下方照片的 data-category 相對應。 -->
-            <button class="filter-btn active" data-filter="all">全部</button>
-            <button class="filter-btn" data-filter="pilgrimage">進香紀錄</button>
-            <button class="filter-btn" data-filter="fieldwork">文化踏查</button>
-            <button class="filter-btn" data-filter="teaching">教學現場</button>
-          </div>
-          <span style="font-size:11px;color:var(--muted)">點選圖片可放大</span>
-        </div>
-        <div class="gallery" id="galleryGrid"><!-- figure 包含照片與 figcaption 說明。 -->
-          <figure class="gallery-item" data-category="pilgrimage" data-caption="進香紀錄｜請替換為實際照片"><img src="images/gallery-01.jpg" alt="進香紀錄照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">進香紀錄 01</div><figcaption>進香紀錄・01</figcaption></figure>
-          <figure class="gallery-item" data-category="pilgrimage" data-caption="進香隊伍｜請替換為實際照片"><img src="images/gallery-02.jpg" alt="進香隊伍照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">進香紀錄 02</div><figcaption>進香隊伍・02</figcaption></figure>
-          <figure class="gallery-item" data-category="fieldwork" data-caption="白沙屯地方踏查｜請替換為實際照片"><img src="images/gallery-03.jpg" alt="白沙屯文化踏查照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">文化踏查 01</div><figcaption>文化踏查・01</figcaption></figure>
-          <figure class="gallery-item" data-category="fieldwork" data-caption="地方文化場景｜請替換為實際照片"><img src="images/gallery-04.jpg" alt="地方文化場景照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">文化踏查 02</div><figcaption>文化踏查・02</figcaption></figure>
-          <figure class="gallery-item" data-category="teaching" data-caption="教材試教｜請替換為實際照片"><img src="images/gallery-05.jpg" alt="華語教材試教照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">教學現場 01</div><figcaption>教學現場・01</figcaption></figure>
-          <figure class="gallery-item" data-category="teaching" data-caption="學習活動｜請替換為實際照片"><img src="images/gallery-06.jpg" alt="學生學習活動照片" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"><div class="gallery-placeholder" style="display:none">教學現場 02</div><figcaption>教學現場・02</figcaption></figure>
-        </div>
-      </div>
-    </section>
-    <!-- 08：教學成果、回饋與研究反思。 -->
-    <section class="section" id="achievement">
-      <div class="container">
-        <div class="section-kicker">07 / TEACHING & ACHIEVEMENTS</div>
-        <h2 class="section-title">從教材設計走向教學實踐。</h2>
-        <p class="section-lead">成果展示可呈現教材如何進入實際教學情境，以及學生、授課教師與團隊在試教後的觀察與修正。</p>
-        <div class="feedback-grid"><!-- 兩則示意回饋，正式展示前需替換成真實資料。 -->
-          <article class="quote"><div class="quote-mark">“</div><p>透過實際教學觀察學習者對漢字、詞彙及文化內容的理解情形，並依據學習者需求調整教材呈現方式。</p><small>教學觀察・可依實際試教紀錄補充</small></article>
-          <article class="quote"><div class="quote-mark">“</div><p>教師回饋可作為教材修正的重要參考，例如字體辨識、例句情境、文化內容融入及課堂活動安排。</p><small>教師回饋・請替換為正式回饋內容</small></article>
-        </div>
-        <div class="cards"><!-- 三個成果展示主題。 -->
-          <article class="card"><div class="card-body"><span class="card-tag">TEACHING PRACTICE</span><h3>華語試教紀錄</h3><p>呈現教學對象、課程目標、教學流程、課堂照片與學生學習反應。</p><a class="text-link" href="#gallery">瀏覽教學照片　↗</a></div></article>
-          <article class="card"><div class="card-body"><span class="card-tag">RESEARCH OUTPUT</span><h3>研究與研討會</h3><p>整理專題論文、研究摘要、研討會發表及相關學術成果。</p><a class="text-link" href="#contact">補充研究資料　↗</a></div></article>
-          <article class="card"><div class="card-body"><span class="card-tag">REFLECTION</span><h3>製作反思</h3><p>記錄團隊合作、教材修正、教學挑戰與後續發展方向。</p><a class="text-link" href="#contact">補充專題紀錄　↗</a></div></article>
-        </div>
-      </div>
-    </section>
-    <!-- 09：結尾區，按鈕可返回首頁。 -->
-    <section class="cta" id="contact">
-      <h2>讓文化成為理解語言的入口。</h2>
-      <p>《跟著媽祖學華語》以臺灣在地文化為起點，持續探索文化教材、多模態學習與華語教學之間的連結。</p>
-      <a class="btn" href="#home">回到網站首頁 ↑</a>
-    </section>
   </main>
   <footer><!-- 頁尾品牌與著作資訊。 -->
     <div class="footer-inner">
       <div><strong>跟著媽祖學華語</strong><br><small>MAZU CULTURE × CHINESE LEARNING</small></div>
-      <small>專題成果展示網站｜請依實際成果補充及更新內容</small>
-      <small>© 2026 Project Showcase</small>
+      <small>B2 華語文化學習網站｜學習內容示範</small>
+      <small>© 2026 跟著媽祖學華語</small>
     </div>
   </footer>
-  <!-- 照片放大視窗：預設隱藏，JS 加入 open 類別時顯示。 -->
-  <div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
-    <div class="modal-content"><button class="modal-close" id="modalClose">關閉 ✕</button><img id="modalImage" src="" alt=""><div class="modal-caption" id="modalCaption"></div></div>
-  </div>
   <button class="back-top" id="backTop" aria-label="回到頁面頂端">↑</button><!-- 捲動後出現的回頂端按鈕。 -->
   <script>
     // script 是 JavaScript 程式區，負責選單、圖片、影片、音訊及捲動互動。
@@ -481,39 +544,6 @@
       menuToggle.setAttribute('aria-expanded', 'false'); // 告知輔助科技選單已收合。
     })); // 結束迴圈與事件註冊。
 
-    // 02 相簿分類篩選。
-    const filterButtons = document.querySelectorAll('.filter-btn'); // 取得所有分類按鈕（NodeList）。
-    const galleryItems = document.querySelectorAll('.gallery-item'); // 取得所有照片項目。
-    filterButtons.forEach(button => { // 逐一處理每個分類按鈕。
-      button.addEventListener('click', () => { // 使用者點擊分類按鈕時執行。
-        filterButtons.forEach(item => item.classList.remove('active')); // 先取消所有按鈕的選取狀態。
-        button.classList.add('active'); // 將被點擊的按鈕設為選取。
-        const filter = button.dataset.filter; // 讀取 HTML data-filter，例如 pilgrimage。
-        galleryItems.forEach(item => { // 逐一判斷每張照片是否符合分類。
-          item.hidden = !(filter === 'all' || item.dataset.category === filter); // 全部顯示，或僅顯示符合分類者。
-        }); // 結束照片迴圈。
-      }); // 結束點擊事件。
-    }); // 結束分類按鈕迴圈。
-
-    // 03 相簿圖片放大視窗。
-    const modal = document.getElementById('imageModal'); // 取得遮罩視窗。
-    const modalImage = document.getElementById('modalImage'); // 取得放大後的圖片元素。
-    const modalCaption = document.getElementById('modalCaption'); // 取得放大圖片說明文字。
-    galleryItems.forEach(item => { // 逐一替每張照片註冊點擊事件。
-      item.addEventListener('click', () => { // 點擊照片時執行。
-        const image = item.querySelector('img'); // 找到此照片項目內的 img。
-        if (!image || image.style.display === 'none') return; // 圖片不存在或已隱藏時直接結束。
-        modalImage.src = image.src; // 把被點擊圖片的來源複製給放大圖片。
-        modalImage.alt = image.alt; // 同步替代文字。
-        modalCaption.textContent = item.dataset.caption || image.alt; // 優先使用 data-caption，否則用 alt。
-        modal.classList.add('open'); // 顯示放大視窗。
-      }); // 結束照片點擊事件。
-    }); // 結束相簿項目迴圈。
-    function closeModal() { modal.classList.remove('open'); modalImage.src = ''; } // 關閉視窗並清空圖片來源。
-    document.getElementById('modalClose').addEventListener('click', closeModal); // 點擊「關閉」按鈕。
-    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); }); // 點擊圖片外的遮罩時關閉。
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); }); // 按 Esc 鍵關閉。
-
     // 04 文化介紹音訊。
     const audio = document.getElementById('cultureAudio'); // 取得 audio 播放器。
     document.getElementById('audioToggle').addEventListener('click', () => { // 監聽音訊播放按鈕。
@@ -550,13 +580,17 @@
     }, { rootMargin: '-35% 0px -55% 0px' }); // 將有效觀察範圍縮至視窗中間約 10% 的帶狀區域。
     sections.forEach(section => observer.observe(section)); // 開始觀察每個主要章節。
 
-    // 08 相簿照片不存在時，顯示文字佔位區。
-    document.querySelectorAll('.gallery-item').forEach(item => { // 遍歷所有相簿項目。
-      const img = item.querySelector('img'); // 取得項目內圖片。
-      const placeholder = item.querySelector('.gallery-placeholder'); // 取得對應文字佔位區。
-      img.addEventListener('error', () => { placeholder.style.display = 'grid'; }); // 圖片載入失敗時顯示佔位區。
-      if (img.complete && img.naturalWidth === 0) placeholder.style.display = 'grid'; // 若在註冊事件前就已載入失敗，也顯示佔位區。
-    }); // 結束所有相簿項目處理。
+    // 文化小練習：讀取學生選擇，顯示正誤及解析。
+    document.querySelectorAll('.study-question').forEach(question => {
+      question.querySelector('.check-answer').addEventListener('click', () => {
+        const choice = question.querySelector('input:checked');
+        const feedback = question.querySelector('.answer-feedback');
+        if (!choice) { feedback.textContent = '請先選擇一個答案。'; return; }
+        const correct = choice.dataset.correct === 'true';
+        feedback.textContent = (correct ? '答對了！' : '再試一次。') + (correct ? question.dataset.explain : '請再閱讀上方文章。');
+        feedback.style.color = correct ? '#356348' : '#963f32';
+      });
+    });
   </script>
 </body>
 </html>
