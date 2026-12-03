@@ -215,6 +215,26 @@
     .check-answer { background:var(--red); color:white; border:0; padding:8px 18px; cursor:pointer; margin-top:12px; }
     .answer-feedback { margin:10px 0 0; }
     .book-info .btn:not(.primary), .media-panel .btn { color:var(--red-dark); }
+  
+    /* 電子書閱讀器：沿用網站色彩，手機自動改為單頁。 */
+    .reader { margin-top:35px; background:#29231f; color:#f4eadc; padding:clamp(12px,3vw,28px); }
+    .reader-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; margin:12px 0; }
+    .reader button,.reader input { border:1px solid #b58b50; background:#3b3028; color:#fff; padding:7px 12px; }
+    .reader button { cursor:pointer; } .reader button:disabled { opacity:.4; cursor:default; }
+    .reader input { width:76px; } .reader a { color:#e4c18b; text-decoration:underline; }
+    .reader-stage { overflow:auto; min-height:180px; padding:16px 0; background:#211c19; }
+    .reader-spread { display:flex; justify-content:center; width:max-content; min-width:100%; margin:auto; perspective:1600px; }
+    .reader-spread canvas { display:block; max-width:none; background:white; box-shadow:0 4px 18px #0006; }
+    .reader-spread canvas+canvas { border-left:1px solid #b9a995; }
+    .reader-spread.turn-next { animation:bookNext .45s ease; } .reader-spread.turn-prev { animation:bookPrev .45s ease; }
+    @keyframes bookNext { from { opacity:.3; transform:rotateY(-12deg) translateX(12px); } to { opacity:1; transform:none; } }
+    @keyframes bookPrev { from { opacity:.3; transform:rotateY(12deg) translateX(-12px); } to { opacity:1; transform:none; } }
+    .reader:fullscreen { overflow:auto; width:100%; height:100%; } .reader-status { text-align:center; font-size:13px; }
+    @media(prefers-reduced-motion:reduce) { .reader-spread.turn-next,.reader-spread.turn-prev { animation:none; } }
+    /* 正式封面不裁切、不加內距，閱讀器關閉時完全隱藏。 */
+    .book-cover.official-cover { aspect-ratio:auto; padding:0; border:0; background:white; }
+    .official-cover img { width:100%; height:auto; display:block; }
+    .reader[hidden] { display:none !important; }
   </style>
 </head>
 <body><!-- body 是瀏覽器真正顯示的網頁內容。 -->
@@ -424,11 +444,9 @@
         <h2 class="section-title">教材導覽</h2>
         <p class="section-lead">從文化情境出發，透過課文與語言任務，引導學習者理解臺灣信仰文化，並將新學到的華語運用於溝通情境。</p>
         <div class="book-layout"><!-- 左側書封、右側書籍介紹。 -->
-          <div class="book-cover" aria-label="跟著媽祖學華語電子書封面示意"><!-- 這是 CSS 製作的示意封面，非圖片檔。 -->
-            <div class="cover-small">TAIWAN LOCAL CULTURE</div>
-            <div class="cover-title">跟著媽祖<br>學華語</div>
-            <div class="cover-seal">媽祖</div>
-            <div class="cover-sub">走進白沙屯・認識臺灣文化</div>
+          <!-- 正式教材封面：圖片與 index.html 放在同一層，保留完整比例。 -->
+          <div class="book-cover official-cover">
+            <img src="./cover.png" alt="跟著媽祖學華語正式教材封面" loading="lazy">
           </div>
           <div class="book-info">
             <h3>《跟著媽祖學華語》</h3>
@@ -440,12 +458,31 @@
               <li>多模態資源：搭配照片、影片、音訊及線上延伸素材。</li>
             </ul>
             <div class="hero-actions">
-              <a class="btn primary" href="documents/textbook.pdf" target="_blank" rel="noopener">開啟電子書 ↗</a><!-- target 開新分頁；rel 增加安全性。 -->
+              <button class="btn primary" type="button" id="bookOpen" aria-controls="ebookReader" aria-expanded="false">開啟翻頁電子書 ↓</button><!-- 點擊後才展開閱讀器。 -->
               <a class="btn" href="#units">瀏覽單元 ↓</a><!-- 跳至下方 id="units"。 -->
             </div>
-            <div class="notice">請將正式電子書 PDF 放入 documents 資料夾，檔名設為 textbook.pdf。若尚未放入，按鈕將無法開啟檔案。</div>
+            <div class="notice">點擊開啟翻頁電子書，即可在下方閱讀，也可下載原始 PDF。</div>
           </div>
         </div>
+        <!-- 互動電子書：只要將 textbook.pdf 放在 index.html 同一層即可。 -->
+        <section class="reader" id="ebookReader" aria-label="電子書閱讀器" hidden>
+          <h3 style="text-align:center;margin:0">《跟著媽祖學華語》電子書</h3>
+          <div class="reader-toolbar">
+            <button id="bookPrev" disabled>❮ 上一頁</button>
+            <label>頁碼 <input id="bookPage" type="number" min="1" value="1" disabled></label>
+            <span id="bookTotal">/ —</span><button id="bookGo" disabled>跳轉</button>
+            <button id="bookNext" disabled>下一頁 ❯</button>
+          </div>
+          <div class="reader-toolbar">
+            <button id="bookMinus" disabled>− 縮小</button><span id="bookZoom">100%</span><button id="bookPlus" disabled>＋ 放大</button>
+            <button id="bookFull">全螢幕</button>
+            <button id="bookClose" type="button">關閉電子書 ✕</button>
+            <a href="./textbook.pdf" target="_blank" rel="noopener">開啟 PDF</a>
+            <a href="./textbook.pdf" download>下載 PDF</a>
+          </div>
+          <p class="reader-status" id="bookStatus" role="status">準備載入電子書…</p>
+          <div class="reader-stage" id="bookStage"><div class="reader-spread" id="bookSpread"></div></div>
+        </section>
         <div id="units" class="unit-grid"><!-- 三個教材單元，目前是示意內容。 -->
           <article class="unit"><small>UNIT 01</small><h4>認識媽祖</h4><p>從媽祖的故事與信仰背景，認識臺灣民間信仰。</p></article>
           <article class="unit"><small>UNIT 02</small><h4>白沙屯進香</h4><p>認識進香活動、徒步路程及重要文化特色。</p></article>
@@ -598,6 +635,94 @@
         feedback.textContent = (correct ? '答對了！' : '再試一次。') + (correct ? question.dataset.explain : '請再閱讀上方文章。');
         feedback.style.color = correct ? '#356348' : '#963f32';
       });
+    });
+  </script>
+
+  <!-- PDF.js 負責將 PDF 即時繪製成頁面，不必預先轉成圖片。 -->
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    const reader = $('ebookReader'), stage = $('bookStage'), spread = $('bookSpread');
+    const status = $('bookStatus'), field = $('bookPage');
+    let pdf, page = 1, zoom = 1, generation = 0;
+    const mobile = matchMedia('(max-width: 700px)');
+    const controls = ['bookPrev','bookNext','bookPage','bookGo','bookMinus','bookPlus'];
+    // 封面單獨顯示；桌面從第 2 頁起以雙頁呈現。
+    function normalize(n) { return mobile.matches || n === 1 ? n : n - n % 2; }
+    function pages() { return !mobile.matches && page > 1 && page < pdf.numPages ? [page,page+1] : [page]; }
+    function update() {
+      field.value = page; $('bookTotal').textContent = '/ '+pdf.numPages;
+      $('bookZoom').textContent = Math.round(zoom*100)+'%';
+      $('bookPrev').disabled = page===1; $('bookNext').disabled = pages().at(-1)>=pdf.numPages;
+      $('bookMinus').disabled = zoom<=.75; $('bookPlus').disabled = zoom>=2;
+    }
+    // 每次重新繪製使用獨立畫布，避免快速翻頁時舊畫面覆蓋新畫面。
+    async function render(direction=0) {
+      if (!pdf || reader.hidden) return;
+      const token=++generation; update(); const nums=pages();
+      status.textContent='載入第 '+nums.join('、')+' 頁…';
+      try {
+        const width=Math.max(120,(stage.clientWidth-12)/nums.length)*zoom;
+        const canvases=await Promise.all(nums.map(async n=>{
+          const p=await pdf.getPage(n), base=p.getViewport({scale:1});
+          const viewport=p.getViewport({scale:width/base.width});
+          const dpr=Math.min(devicePixelRatio||1,2), canvas=document.createElement('canvas');
+          canvas.width=Math.ceil(viewport.width*dpr); canvas.height=Math.ceil(viewport.height*dpr);
+          canvas.style.width=viewport.width+'px'; canvas.style.height=viewport.height+'px';
+          canvas.setAttribute('role','img'); canvas.setAttribute('aria-label','電子書第 '+n+' 頁');
+          await p.render({canvasContext:canvas.getContext('2d'),viewport,transform:[dpr,0,0,dpr,0,0]}).promise;
+          return canvas;
+        }));
+        if(token!==generation)return;
+        spread.classList.remove('turn-next','turn-prev'); spread.replaceChildren(...canvases);
+        void spread.offsetWidth;
+        if(direction)spread.classList.add(direction>0?'turn-next':'turn-prev');
+        status.textContent='第 '+nums.join('–')+' 頁，共 '+pdf.numPages+' 頁';
+      } catch(e) { if(token===generation)status.textContent='頁面載入失敗，請重試或開啟原始 PDF。'; console.error(e); }
+    }
+    function go(n) { if(!pdf||!Number.isFinite(n))return; const old=page; page=normalize(Math.max(1,Math.min(pdf.numPages,Math.trunc(n)))); render(Math.sign(page-old)); }
+    $('bookPrev').onclick=()=>go(page-(mobile.matches||page<=2?1:2));
+    $('bookNext').onclick=()=>go(pages().at(-1)+1);
+    $('bookGo').onclick=()=>go(field.valueAsNumber);
+    field.addEventListener('keydown',e=>{if(e.key==='Enter')go(field.valueAsNumber);});
+    $('bookMinus').onclick=()=>{zoom=Math.max(.75,zoom-.25);render();};
+    $('bookPlus').onclick=()=>{zoom=Math.min(2,zoom+.25);render();};
+    $('bookFull').onclick=async()=>{try { if(document.fullscreenElement)await document.exitFullscreen(); else if(reader.requestFullscreen)await reader.requestFullscreen(); else window.open('./textbook.pdf','_blank','noopener'); }catch(e){status.textContent='此瀏覽器不支援全螢幕，請使用開啟 PDF。';}};
+    document.addEventListener('fullscreenchange',()=>{$('bookFull').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';});
+    mobile.addEventListener('change',()=>{page=normalize(page);render();});
+    let resizeTimer,lastWidth=0;
+    new ResizeObserver(()=>{if(stage.clientWidth===lastWidth)return;lastWidth=stage.clientWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>render(),150);}).observe(stage);
+    // 固定 PDF.js 版本；需要網路連線載入函式庫。PDF 檔名及大小寫必須一致。
+    // 首次開啟才下載 PDF；再次開啟保留原頁碼，失敗時可重新開啟重試。
+    let loading = false;
+    async function loadBook() {
+      if (pdf) { render(); return; }
+      if (loading) return;
+      loading = true;
+      status.textContent = '準備載入電子書…';
+      try {
+      const root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+      const lib=await import(root+'build/pdf.min.mjs');
+      lib.GlobalWorkerOptions.workerSrc=root+'build/pdf.worker.min.mjs';
+      pdf=await lib.getDocument({url:'./textbook.pdf',cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/'}).promise;
+      field.max=pdf.numPages; controls.forEach(id=>$(id).disabled=false); render();
+    } catch(e) { status.textContent='無法載入電子書。請確認 textbook.pdf 已上傳至網站根目錄，並檢查網路連線。'; console.error(e); }
+      finally { loading = false; }
+    }
+    // 展開、收起及捲動定位；關閉時不再繪製隱藏的頁面。
+    const openButton = $('bookOpen');
+    openButton.addEventListener('click', () => {
+      reader.hidden = false;
+      openButton.setAttribute('aria-expanded','true');
+      reader.scrollIntoView({block:'start',behavior:'smooth'});
+      loadBook();
+    });
+    $('bookClose').addEventListener('click', async () => {
+      if (document.fullscreenElement === reader) { try { await document.exitFullscreen(); } catch(e) {} }
+      reader.hidden = true;
+      generation++;
+      openButton.setAttribute('aria-expanded','false');
+      openButton.focus({preventScroll:true});
+      $('textbook').scrollIntoView({block:'start',behavior:'smooth'});
     });
   </script>
 </body>
