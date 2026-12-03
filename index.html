@@ -239,7 +239,10 @@
     .reader-spread .flip-page { background:#fff; overflow:hidden; }
     .reader-spread .flip-page canvas { width:100%; height:100%; object-fit:contain; box-shadow:none; border:0; }
     .reader[hidden] { display:none !important; }
-  </style>
+  
+/* 擲筊遊戲：文化體驗區，沿用網站配色。 */
+.jiao-game{background:#29231f;color:#f5f0e7;padding:clamp(16px,4vw,36px);margin-top:30px;border-radius:8px}.jiao-game textarea{width:100%;padding:12px;background:#fffaf2;color:#29231f;border:1px solid #b58b50;font:inherit;resize:vertical}.jiao-game canvas{display:block;width:100%;height:auto;background:#eadac2;border-radius:5px;margin:16px 0}.jiao-meter{height:16px;background:#57463b;border-radius:8px;overflow:hidden}.jiao-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b58b50,#e9bd63,#d46a51)}.jiao-controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.jiao-controls button{touch-action:none;user-select:none}.jiao-controls button:disabled{opacity:.45;cursor:default}.jiao-stats{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.jiao-result{min-height:90px;padding:12px 0;color:#e4c18b}.jiao-result strong{font-size:26px}.jiao-game label{display:block;margin-bottom:8px}
+</style>
 </head>
 <body><!-- body 是瀏覽器真正顯示的網頁內容。 -->
   <!-- 固定導覽列：品牌標誌、手機選單按鈕與章節連結。 -->
@@ -257,7 +260,8 @@
       <a href="#gongtian">白沙屯拱天宮</a>
       <a href="#pilgrimage">白沙屯進香</a>
       <a href="#textbook">開始學習</a>
-    </nav>
+    <a href="#jiao-game">擲筊遊戲</a>
+</nav>
   </header>
   <main><!-- main 包含本頁主要內容。 -->
     <!-- 01：首頁主視覺。 -->
@@ -527,7 +531,18 @@
         </div>
       </div>
     </section>
-  </main>
+  
+<!-- 文化互動遊戲：願望只留在目前頁面，不會傳送或儲存。 -->
+<section class="section" id="jiao-game"><div class="container">
+<div class="section-kicker">CULTURE GAME</div><h2 class="section-title">向媽祖許個願・擲筊體驗</h2>
+<p class="section-lead">先想一個可以用「是」或「不是」回答的問題，再試著擲筊。按住按鈕蓄力，放開即可投擲。</p>
+<div class="jiao-game"><label for="jiaoWish">你想向媽祖詢問什麼？</label><textarea id="jiaoWish" rows="2" maxlength="200" placeholder="例如：我這次考試能順利嗎？"></textarea>
+<canvas id="jiaoCanvas" width="960" height="360" aria-label="兩個筊杯的投擲動畫"></canvas>
+<div class="jiao-stats"><span>投擲力度：<b id="jiaoPower">0%</b></span><span>模擬距離：<b id="jiaoDistance">0.0 m</b></span><span>速度：<b id="jiaoSpeed">0 km/h</b></span><span>高度：<b id="jiaoHeight">0 m</b></span><span>天氣：<b id="jiaoWeather">晴天</b></span></div>
+<div class="jiao-meter" role="progressbar" aria-label="投擲力度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jiaoMeter"><span></span></div>
+<div class="jiao-controls"><button class="btn primary" id="jiaoThrow" type="button">按住蓄力・放開擲筊</button><button class="btn" id="jiaoReset" type="button">重新開始</button></div>
+<div class="jiao-result" id="jiaoResult" aria-live="polite">準備好了嗎？</div><small>平面朝上為陽，凸面朝上為陰。本遊戲為文化學習模擬，結果隨機，不代表神明指示；距離為遊戲數值。</small></div></div></section>
+</main>
   <footer><!-- 頁尾品牌與著作資訊。 -->
     <div class="footer-inner">
       <div><strong>跟著媽祖學華語</strong><br><small>MAZU CULTURE × CHINESE LEARNING</small></div>
@@ -711,5 +726,72 @@
     openButton.onclick=()=>{reader.hidden=false;openButton.setAttribute('aria-expanded','true');reader.scrollIntoView({behavior:'smooth'});loadBook();};
     $('bookClose').onclick=async()=>{if(document.fullscreenElement===reader)try{await document.exitFullscreen();}catch(e){}reader.hidden=true;openButton.setAttribute('aria-expanded','false');openButton.focus({preventScroll:true});$('textbook').scrollIntoView({behavior:'smooth'});};
   </script>
+
+<script>
+// 擲筊遊戲：獨立作用域，不影響原本電子書及首頁輪播。
+(()=>{const $=id=>document.getElementById(id), c=$('jiaoCanvas'),ctx=c.getContext('2d'),btn=$('jiaoThrow'),meter=$('jiaoMeter'),result=$('jiaoResult');let state='idle',power=0,frame=0,start=0,faces=[true,false],dist=0,mazuAt=2500; const coast=7200;
+// 畫出紅色半月形筊杯；平面與凸面使用不同明暗。
+function block(x,y,angle,flat,scale=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.beginPath();ctx.moveTo(-44,0);ctx.bezierCurveTo(-36,-49,36,-49,44,0);ctx.closePath();ctx.fillStyle=flat?'#e7a27f':'#a93629';ctx.fill();ctx.strokeStyle='#74271e';ctx.lineWidth=3;ctx.stroke();if(!flat){ctx.beginPath();ctx.moveTo(-30,-8);ctx.quadraticCurveTo(0,-43,30,-8);ctx.strokeStyle='#df7560';ctx.lineWidth=5;ctx.stroke()}ctx.restore()}
+// 多層視差背景：遠山慢、近景快；鏡頭追蹤筊杯。
+const wrap=(x,n)=>((x%n)+n)%n;
+// 廟宇、媽祖與海岸皆為遊戲插畫，不代表真實地理位置。
+// 每次投擲重新抽取路段配置；固定種子讓同一趟旅程不會閃爍。
+let routeSeed=Math.random()*10000;
+function rnd(i){let v=Math.sin(i*127.1+routeSeed)*43758.5453;return v-Math.floor(v)}
+const weatherNames=['晴天','陰天','小雨','大雨'];
+function weatherAt(d){return Math.floor(rnd(900+Math.floor(d/1800))*4)}
+function roadAt(d){return d<350?0:d<0?0:1+Math.floor(rnd(400+Math.floor(d/650))*3)}
+function road(x,travel,shore,wet){
+ ctx.save();ctx.beginPath();ctx.rect(0,279,Math.max(0,Math.min(960,shore)),81);ctx.clip();
+ for(let xx=0;xx<960;xx+=8){let d=travel+(xx-x)/1.5,k=roadAt(d);ctx.fillStyle=(wet?['#92877d','#947957','#42494d','#53575b']:['#b9a99a','#c5a77c','#62676b','#777b7d'])[k];ctx.fillRect(xx,279,8,81);
+ if(k>=2){ctx.fillStyle='#eee5c8';if(k===3||wrap(d,65)<34)ctx.fillRect(xx,301,8,3);ctx.fillStyle='#e7e3d9';ctx.fillRect(xx,351,8,2)}
+ if(k===0){ctx.strokeStyle='#81776a';ctx.lineWidth=1;for(let y=290;y<360;y+=17){ctx.fillStyle='#81776a';ctx.fillRect(xx,y,8,1);if(wrap(d+(y%2)*12,24)<5)ctx.fillRect(xx,y,1,17)}}
+ if(k===1&&wrap(d,37)<5){ctx.fillStyle='#a98a61';ctx.fillRect(xx,320,8,3)}}ctx.restore();}
+function weatherFX(w,clock,power,flight){if(w===0){ctx.fillStyle='#ffe6a6aa';ctx.beginPath();ctx.arc(850,42,23,0,7);ctx.fill();return}ctx.fillStyle=w===1?'#64727b22':w===2?'#344b6533':'#263c5755';ctx.fillRect(0,0,960,360);if(w>=2){ctx.strokeStyle=w===2?'#d5efff99':'#d5efffcc';ctx.lineWidth=w===2?1:1.6;for(let i=0;i<(w===2?65:145);i++){let xx=wrap(i*137-clock*(90+(flight?power*2:0)),1000),yy=wrap(i*83+clock*(w===2?280:480),390);ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-9,yy+18);ctx.stroke()}}}
+function temple(x){ctx.save();ctx.translate(x,275);ctx.fillStyle='#a64b38';ctx.fillRect(-150,-135,300,135);ctx.fillStyle='#f2d49b';ctx.fillRect(-125,-118,250,110);ctx.fillStyle='#542c24';ctx.fillRect(-42,-105,84,105);for(let i of [-110,-65,65,110]){ctx.fillStyle='#a52e27';ctx.fillRect(i-7,-120,14,120);ctx.fillStyle='#d84b35';ctx.beginPath();ctx.ellipse(i,-95,13,18,0,0,7);ctx.fill()}ctx.fillStyle='#84352a';ctx.beginPath();ctx.moveTo(-180,-155);ctx.quadraticCurveTo(-135,-110,0,-190);ctx.quadraticCurveTo(135,-110,180,-155);ctx.lineTo(150,-126);ctx.lineTo(-150,-126);ctx.closePath();ctx.fill();ctx.strokeStyle='#e8b54e';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#542c24';ctx.fillRect(-50,-148,100,26);ctx.fillStyle='#ffe0a0';ctx.font='bold 19px serif';ctx.textAlign='center';ctx.fillText('媽祖廟',0,-129);ctx.fillStyle='#705044';ctx.fillRect(-20,-25,40,20);ctx.restore()}
+function mazu(x,glow,clock){ctx.save();ctx.translate(x,275);if(glow){let g=ctx.createRadialGradient(0,-65,5,0,-65,125);g.addColorStop(0,'#fff4a9dd');g.addColorStop(1,'#ffd35a00');ctx.fillStyle=g;ctx.fillRect(-130,-195,260,200)}for(let i=0;i<4;i++)pilgrim(-95+i*63, i+40,clock,true,true);ctx.translate(0,Math.sin(clock*7)*3);ctx.fillStyle='#8d5032';ctx.fillRect(-125,-49,250,6);ctx.fillRect(-125,-39,250,5);ctx.fillStyle='#a72d50';ctx.fillRect(-46,-92,92,53);ctx.fillStyle='#f6c55e';ctx.fillRect(-40,-87,80,5);ctx.fillRect(-40,-47,80,5);ctx.fillStyle='#572e36';ctx.fillRect(-20,-81,40,34);ctx.fillStyle='#efc65d';for(let i=-1;i<=1;i++)ctx.fillRect(i*30-2,-86,4,43);ctx.fillStyle='#f477ad';ctx.beginPath();ctx.moveTo(-60,-92);ctx.quadraticCurveTo(-45,-128,0,-131);ctx.quadraticCurveTo(45,-128,60,-92);ctx.closePath();ctx.fill();ctx.strokeStyle='#ffcfdf';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffb5d4';ctx.fillRect(-62,-96,124,9);ctx.fillStyle='#f8d16d';for(let i=-5;i<=5;i++)ctx.fillRect(i*11,-87,3,9);ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillStyle='#963f62';ctx.fillText('粉紅超跑',0,-145);ctx.restore()}
+function house(x,i){ctx.save();ctx.translate(x,260);let floors=[1,3,2,4,1,2,1][i%7],w=90,h=38*floors+15;ctx.fillStyle=['#d8b68d','#ad6852','#e2d6bf','#b8c6c4','#d7a58d'][i%5];ctx.fillRect(-w/2,-h,w,h);ctx.strokeStyle='#786c5b';ctx.lineWidth=1;ctx.strokeRect(-w/2,-h,w,h);for(let f=0;f<floors;f++){let y=-h+12+f*38;for(let j of [-28,12]){ctx.fillStyle='#587783';ctx.fillRect(j,y,17,21);ctx.strokeStyle='#e9e1d0';ctx.strokeRect(j,y,17,21);ctx.fillRect(j+8,y,1,21)}if(f>0){ctx.fillStyle='#938575';ctx.fillRect(-45,y-5,90,3)}}ctx.fillStyle='#63534a';ctx.fillRect(-9,-30,18,30);ctx.fillStyle=i%4===0?'#a45a43':'#777d77';if(floors===1){ctx.beginPath();ctx.moveTo(-49,-h);ctx.lineTo(0,-h-24);ctx.lineTo(49,-h);ctx.fill()}else ctx.fillRect(-47,-h-5,94,7);if(i%5===0){ctx.fillStyle='#f6e6c6';ctx.fillRect(-44,-39,88,18);ctx.fillStyle='#963f32';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(i%10===0?'進香補給站':'雜貨店',0,-26)}ctx.restore()}
+function pilgrim(x,i,clock,crew=false,local=false){ctx.save();if(local)ctx.translate(x,0);else ctx.translate(x,279);let scale=crew?1.1:[1,.84,1.12,.65,.95,1.04][i%6];ctx.scale(scale,scale);let a=Math.sin(clock*7+i)*9;ctx.strokeStyle=['#414b53','#705649','#354d65'][i%3];ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(a,0);ctx.moveTo(0,-18);ctx.lineTo(-a,0);ctx.stroke();let color=crew?'#e9b92d':['#e9b92d','#df806b','#5a92ac','#f1eee4','#719b69','#b88bb0'][i%6];ctx.fillStyle=color;ctx.fillRect(-9,-45,18,29);ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(7,-39);ctx.lineTo(12-a*.4,-22);ctx.stroke();ctx.fillStyle=['#695746','#526d7a','#9c6551'][i%3];ctx.fillRect(-15,-42,8,20);ctx.fillStyle=['#e7b48d','#c78e66','#f0c7a0'][i%3];ctx.beginPath();ctx.arc(0,-53,8,0,7);ctx.fill();ctx.fillStyle=crew?'#e9c34d':['#e9c34d','#d55d64','#e8e3d5','#514a42'][i%4];ctx.fillRect(-12,-61,24,5);ctx.fillRect(-7,-67,14,7);if(!crew&&i%9===0){ctx.strokeStyle='#775a43';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-25);ctx.lineTo(12,-105);ctx.stroke();ctx.fillStyle='#e9b92d';ctx.fillRect(12,-105,28,20);ctx.fillStyle='#963f32';ctx.font='10px sans-serif';ctx.fillText('進香',15,-91)}else if(!crew&&i%7===0){ctx.strokeStyle='#665a53';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-25);ctx.lineTo(12,-85);ctx.stroke();ctx.fillStyle='#d78fae';ctx.beginPath();ctx.arc(12,-83,28,Math.PI,Math.PI*2);ctx.fill()}else if(!crew&&i%6===2){ctx.strokeStyle='#705649';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,-25);ctx.lineTo(17,0);ctx.stroke()}ctx.restore()}
+function boat(x,y,i,clock){ctx.save();ctx.translate(x,y+Math.sin(clock*2+i)*4);ctx.rotate(Math.sin(clock*2+i)*.035);let kind=i%3,scale=[.65,1.05,1.85][kind];ctx.scale(scale,scale);ctx.fillStyle=i%2?'#99483a':'#344e65';ctx.beginPath();ctx.moveTo(-55,0);ctx.lineTo(62,0);ctx.lineTo(42,17);ctx.lineTo(-40,17);ctx.closePath();ctx.fill();ctx.fillStyle='#f1e8d5';ctx.fillRect(-20,-24,40,24);ctx.fillStyle='#51839b';ctx.fillRect(-13,-19,12,9);ctx.fillRect(5,-19,12,9);ctx.fillStyle='#795744';ctx.fillRect(0,-45,3,21);ctx.fillStyle='#d35d43';ctx.fillRect(3,-45,20,10);if(kind===2){for(let j=0;j<4;j++){ctx.fillStyle=['#a95845','#c5a15d','#547c85','#a95845'][j];ctx.fillRect(-48+j*17,-14,16,14);ctx.strokeStyle='#ffffff55';ctx.strokeRect(-48+j*17,-14,16,14)}}else if(kind===0){ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(-35,0);ctx.lineTo(-25,-30);ctx.lineTo(0,0);ctx.stroke()}ctx.restore()}
+// 水下鏡頭：逐步下沉、氣泡、魚群、海床，最後停住。
+function underwater(q,clock){let g=ctx.createLinearGradient(0,0,0,360);g.addColorStop(0,'#429bb7');g.addColorStop(1,'#103b58');ctx.fillStyle=g;ctx.fillRect(0,0,960,360);for(let i=0;i<6;i++){ctx.fillStyle='#d1f5ef15';ctx.beginPath();ctx.moveTo(i*190,0);ctx.lineTo(i*190+45,0);ctx.lineTo(i*190+180,360);ctx.lineTo(i*190+80,360);ctx.fill()}ctx.fillStyle='#a69b77';ctx.beginPath();ctx.moveTo(0,330);for(let x=0;x<=960;x+=10)ctx.lineTo(x,330+Math.sin(x/70)*7);ctx.lineTo(960,360);ctx.lineTo(0,360);ctx.fill();for(let i=0;i<9;i++){let x=wrap(i*137-clock*35,1060)-50,y=75+i%4*48;ctx.fillStyle=['#b6d6bd','#e1bc76','#79b9c9'][i%3];ctx.beginPath();ctx.ellipse(x,y,17,8,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x+13,y);ctx.lineTo(x+28,y-9);ctx.lineTo(x+28,y+9);ctx.fill()}for(let i=0;i<18;i++){let y=wrap(320-clock*36+i*29,330);ctx.strokeStyle='#d5f7ff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(370+i%6*24+Math.sin(clock+i)*10,y,3+i%4,0,7);ctx.stroke()}for(let i=0;i<2;i++)block(395+i*65+Math.sin(q*9+i)*12*(1-q),55+q*270,(1-q)*q*15*(i?1:-1),q<.9?Math.floor(q*20+i)%2===0:faces[i],.8);ctx.fillStyle='#e2f7ff';ctx.font='bold 17px sans-serif';ctx.fillText(q<1?'筊杯正在下沉…':'筊杯已抵達海床',24,30);}
+function draw(t=0,flight=false,clock=performance.now()/1000){
+ if(flight&&dist>=coast&&t>=1.15){underwater(Math.min(1,(t-1.15)/.65),clock);$('jiaoWeather').textContent='水下';$('jiaoDistance').textContent=Math.round(dist).toLocaleString()+' m';$('jiaoHeight').textContent='0 m';return;}
+ const u=Math.min(t,1), bounce=Math.max(0,t-1), travel=flight?dist*(u*.96+.04*Math.min(1,bounce*2)):0;
+ const h=flight?(t<1?Math.sin(Math.PI*u)*(55+power*1.5):Math.abs(Math.sin(bounce*15))*Math.max(0,1-bounce*2)*45):0;
+ const cam=travel*.9, x=95+Math.min(1,travel/150)*300; const sea=travel>=coast, hit=Math.abs(dist-mazuAt)<=180 && dist<coast;
+ const w=weatherAt(travel);$('jiaoWeather').textContent=weatherNames[w];let g=ctx.createLinearGradient(0,0,0,360);g.addColorStop(0,['#65b7e7','#8496a4','#758a9e','#46596e'][w]);g.addColorStop(1,['#e8f5e5','#d5dbd9','#b9c8cd','#a1b0bc'][w]);ctx.fillStyle=g;ctx.fillRect(0,0,960,360);
+ // 白雲與飛鳥即使等待投擲也持續移動。
+ for(let i=0;i<7;i++){let xx=wrap(i*197-clock*12-cam*.12,1380)-180, yy=38+(i%3)*39;ctx.fillStyle=['#ffffffdd','#c4cbd0ee','#aab5bfee','#788898ee'][w];for(let j=0;j<4;j++){ctx.beginPath();ctx.ellipse(xx+j*27,yy-(j%2)*10,35,17,0,0,Math.PI*2);ctx.fill()}}
+ for(let i=0;i<5;i++){let xx=wrap(i*233+clock*38-cam*.23,1100)-70,yy=65+i%3*24,w=Math.sin(clock*8+i)*8;ctx.strokeStyle='#344d60';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(xx-12,yy+w);ctx.quadraticCurveTo(xx-5,yy-5,xx,yy);ctx.quadraticCurveTo(xx+5,yy-5,xx+12,yy+w);ctx.stroke()}
+ for(let layer=0;layer<3;layer++){ctx.fillStyle=['#9ab5b4','#749d88','#54835e'][layer];ctx.beginPath();ctx.moveTo(0,275);for(let xx=0;xx<=980;xx+=10){let z=xx+cam*(.08+layer*.13);ctx.lineTo(xx,205+layer*22+Math.sin(z/(100-layer*20))*35+Math.sin(z/43)*12)}ctx.lineTo(980,275);ctx.closePath();ctx.fill()}
+ ctx.fillStyle='#91ae62';ctx.fillRect(0,260,960,100);ctx.fillStyle='#c5a77c';ctx.fillRect(0,279,960,81);
+ for(let i=0;i<16;i++){let xx=wrap(i*83-cam*1.7,1328)-50;ctx.fillStyle='#668944';ctx.fillRect(xx,263,28,5);ctx.fillStyle='#a98a61';ctx.fillRect(xx,315,40,3)}
+ // 海岸後切換為海面；媽祖位置以世界距離換算至鏡頭座標。
+ const shore=x+(coast-travel)*1.5;
+ road(x,travel,shore,w>=2);
+ if(shore<960){ctx.save();ctx.beginPath();ctx.rect(Math.max(0,shore),205,960-Math.max(0,shore),155);ctx.clip();ctx.fillStyle='#439bc1';ctx.fillRect(0,205,960,155);for(let j=0;j<7;j++){ctx.strokeStyle=j%2?'#b9e6ec':'#73c7dc';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=960;k+=8){let y=218+j*21+Math.sin(k/28+clock*3+j)*4;k?ctx.lineTo(k,y):ctx.moveTo(k,y)}ctx.stroke()}ctx.restore()}
+ // 世界座標固定，避免建築與人物在鏡頭中突然跳動。
+ for(let i=0;i<108;i++){let d=550+i*62,xx=x+(d-travel)*1.5;if(d<coast-100&&xx>-80&&xx<1040)house(xx,i)}
+ for(let i=0;i<175;i++){let d=380+i*38+Math.sin(i*12)*12,xx=x+(d-travel)*1.5+Math.sin(clock*.7+i)*8;let zone=rnd(200+Math.floor(d/500)),density=zone<.25?0:zone<.55?.22:zone<.8?.55:1;if(d<coast-50&&xx>-40&&xx<1000&&rnd(i+1000)<density)pilgrim(xx,i,clock)}
+ for(let i=0;i<12;i++){let d=coast+150+i*290+Math.sin(i*7)*65,xx=x+(d-travel)*1.5;if(xx>-150&&xx<1110)boat(xx,232+i%3*24,i,clock)}
+ if(travel<450)temple(230-travel*1.5);
+ const mx=x+(mazuAt-travel)*1.5+35;if(mx>-100&&mx<1060)mazu(mx,hit&&t>=1,clock);
+ // 高速線與地面刻度，距離為誇張的遊戲模擬值。
+ if(flight&&t<1){ctx.strokeStyle='rgba(255,255,255,'+(power/150)+')';ctx.lineWidth=2;for(let i=0;i<22;i++){let xx=wrap(i*137-cam*4-clock*220,1100);let yy=25+(i*47)%230;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-25-power*1.6,yy);ctx.stroke()}}
+ ctx.fillStyle='#70563d';ctx.font='15px sans-serif';let base=Math.floor(travel/100)*100;for(let i=-1;i<7;i++){let xx=395+(base+i*100-travel)*1.5;if(base+i*100<0)continue;ctx.fillRect(xx,305,2,12);ctx.fillText((base+i*100).toLocaleString()+' m',xx-15,338)}
+ for(let i=0;i<2;i++){let xx=x+i*65,yy=275-h-(sea&&t>=1? -Math.min(1,bounce*2)*55:0)-(t<1&&flight?Math.sin(Math.PI*u)*i*15:0);ctx.fillStyle='rgba(55,35,20,.22)';ctx.beginPath();ctx.ellipse(xx,279,30,6,0,0,Math.PI*2);ctx.fill();block(xx,yy,flight&&t<1?u*(i?1:-1)*(85+power*2.5):bounce>0&&bounce<.5?Math.sin(bounce*12)*(.5-bounce)*3:0,flight&&t<1?Math.floor(u*35+i)%2===0:faces[i],.8)}
+ if(bounce>0&&bounce<.5){for(let i=0;i<12;i++){ctx.fillStyle=(sea?'rgba(220,250,255,':'rgba(190,155,105,')+(.5-bounce)+')';ctx.beginPath();ctx.arc(x+i*12-bounce*80,275-Math.sin(i)*bounce*35,5+bounce*12,0,Math.PI*2);ctx.fill()}}
+ weatherFX(w,clock,power,flight);
+ $('jiaoDistance').textContent=Math.round(travel).toLocaleString()+' m';$('jiaoHeight').textContent=Math.round(h*power/8)+' m';
+}
+// 背景獨立動畫；飛行期間由投擲動畫接管畫面。
+let settled=false;function scenery(){if(state!=='flight')draw(settled?(dist>=coast?1.8:1.5):0,settled);requestAnimationFrame(scenery)}requestAnimationFrame(scenery);
+function update(){ $('jiaoPower').textContent=Math.round(power)+'%';meter.firstElementChild.style.width=power+'%';meter.setAttribute('aria-valuenow',Math.round(power)); }
+function charge(){if(state!=='charging')return;power=Math.min(100,(performance.now()-start)/14);update();frame=requestAnimationFrame(charge)}
+function begin(){if(state!=='idle'&&state!=='done')return;if(!$('jiaoWish').value.trim()){result.textContent='請先輸入你想詢問的事情。';$('jiaoWish').focus();return}state='charging';routeSeed=Math.random()*10000;settled=false;power=0;dist=0;mazuAt=800+Math.random()*5800; $('jiaoDistance').textContent='0.0 m';draw();start=performance.now();result.textContent='蓄力中…放開即可投擲！';charge()}
+function release(){if(state!=='charging')return;cancelAnimationFrame(frame);state='flight';power=Math.max(5,power);update();dist=10000*Math.pow(power/100,2);faces=[Math.random()<.5,Math.random()<.5];btn.disabled=true;const now=performance.now();function fly(time){let duration=1800+power*55,end=dist>=coast?1.8:1.5,t=Math.min(end,(time-now)/duration);draw(t,true);$('jiaoSpeed').textContent=Math.round(t<1?dist*.96/(duration/1000)*3.6:t<1.5?dist*.04/(duration/2000)*3.6:0).toLocaleString()+' km/h';if(t<end){frame=requestAnimationFrame(fly);return}state='done';settled=true;btn.disabled=false;let title=faces[0]!==faces[1]?'聖筊':faces[0]?'笑筊':'陰筊';let desc=title==='聖筊'?'一平一凸：傳統上表示同意或允許。':title==='笑筊'?'兩個平面朝上：傳統上表示問題可能不夠清楚，或尚未有明確答案。':'兩個凸面朝上：傳統上表示不同意或不宜行事。';result.replaceChildren();let strong=document.createElement('strong');strong.textContent=title;result.append(strong,document.createElement('br'),desc,document.createElement('br'),dist>=coast?'🌊 飛越海岸，筊杯沉入海床！結果為遊戲模擬。':Math.abs(dist-mazuAt)<=180?'✨ 彩蛋：筊杯剛好落在粉紅超跑前方！':dist>mazuAt?'途中經過粉紅超跑身旁！':'筊杯落在陸地上。'); }frame=requestAnimationFrame(fly)}
+btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();btn.setPointerCapture(e.pointerId);begin()});btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',()=>{if(state==='charging')reset()});btn.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)begin()}});btn.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release()}});btn.addEventListener('blur',()=>{if(state==='charging')reset()});function reset(){cancelAnimationFrame(frame);state='idle';settled=false;power=dist=0;$('jiaoSpeed').textContent='0 km/h';faces=[true,false];btn.disabled=false;update();$('jiaoDistance').textContent='0.0 m';result.textContent='準備好了嗎？';draw()}$('jiaoReset').addEventListener('click',reset);draw();})();
+</script>
 </body>
 </html>
