@@ -591,28 +591,16 @@ html.mazu-loading { overflow:hidden; }
     <!-- 06：多模態學習，包含影片、媒體說明及音訊播放器。 -->
     <section class="section" id="multimedia">
       <div class="container">
-        <div class="section-kicker">05 / MULTIMEDIA · 教材延伸展品</div>
-        <h2 class="section-title">不只一本教材</h2>
-        <p class="section-lead">以數位閱讀、影像、聲音與互動遊戲探索文化呈現的可能。</p>
+        <div class="section-kicker">05 / MULTIMEDIA · 田野影像紀錄</div>
+        <h2 class="section-title">透過影像，走進進香現場。</h2>
+        <p class="section-lead">為了更深入了解白沙屯媽祖進香文化，我們親自走入進香現場，透過實地觀察與影像拍攝，記錄進香過程中的文化特色及人情味。希望藉由真實的田野影像，讓華語學習者不僅能透過教材認識臺灣文化，也能感受進香現場的氛圍。</p>
         <div class="media-panel">
-          <div class="media-grid">
-            <div class="video-box" id="videoBox"><!-- 若影片載入成功，JS 會把這段提示替換成 video 元素。 -->
-              <div><span class="play-symbol">▶</span><strong>進香紀錄影片</strong><p style="font-size:11px;color:#c8b7a2">影片尚待上架</p></div>
-            </div>
-            <div class="media-side"><!-- 三種媒體的學習用途。 -->
-              <div class="media-tile"><div class="media-icon">▧</div><div><b>影像觀察</b><span>觀察進香隊伍、服飾、器物與場景。</span></div></div>
-              <div class="media-tile"><div class="media-icon">♫</div><div><b>聲音聆聽</b><span>搭配口述介紹、環境音或文化詞彙音檔。</span></div></div>
-              <div class="media-tile"><div class="media-icon">文</div><div><b>文本閱讀</b><span>閱讀文化說明，再以自己的話整理重點。</span></div></div>
-            </div>
+          <!-- YouTube 影片：維持 16:9 比例，適應手機及電腦。 -->
+          <div style="position:relative;aspect-ratio:16/9;background:#29231f;overflow:hidden">
+            <iframe src="https://www.youtube-nocookie.com/embed/GU_F9f6B5ss" title="白沙屯媽祖進香田野紀錄" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
           </div>
-          <div class="notice">影音展品依實際素材上架進度更新。</div>
-          <audio id="cultureAudio" controls style="width:100%;margin-top:22px;display:none"><!-- audio 是原生音訊播放器，預設隱藏。 -->
-            <source src="audio/culture-intro.mp3" type="audio/mpeg"><!-- 指定 MP3 檔案來源。 -->
-          </audio>
-          <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <button class="btn" id="audioToggle" type="button">播放文化介紹音訊</button><!-- JS 監聽此按鈕並播放音訊。 -->
-            <span style="font-size:11px;color:var(--muted)">音訊展品依素材上架進度更新</span>
-          </div>
+          <p style="font-size:16px;color:var(--muted);margin:16px 0 8px">專題團隊實地拍攝・白沙屯媽祖進香文化紀錄</p>
+          <a class="text-link" href="https://youtu.be/GU_F9f6B5ss" target="_blank" rel="noopener noreferrer">在 YouTube 觀看 ↗</a>
         </div>
       </div>
     </section>
@@ -701,24 +689,7 @@ html.mazu-loading { overflow:hidden; }
       menuToggle.setAttribute('aria-expanded', 'false'); // 告知輔助科技選單已收合。
     })); // 結束迴圈與事件註冊。
 
-    // 04 文化介紹音訊。
-    const audio = document.getElementById('cultureAudio'); // 取得 audio 播放器。
-    document.getElementById('audioToggle').addEventListener('click', () => { // 監聽音訊播放按鈕。
-      audio.style.display = 'block'; // 將原本隱藏的播放器顯示出來。
-      audio.play().catch(() => audio.controls = true); // 嘗試播放；失敗時保留播放器控制介面。
-    }); // 結束音訊按鈕事件。
-
-    // 05 影片載入：檔案存在時才顯示原生播放器。
-    const videoBox = document.getElementById('videoBox'); // 取得影片區塊。
-    const video = document.createElement('video'); // 在記憶體中建立 video HTML 元素。
-    video.controls = true; // 顯示播放、暫停、音量等控制功能。
-    video.preload = 'metadata'; // 優先載入影片長度、尺寸等資訊，而非整部影片。
-    video.src = 'videos/pilgrimage.mp4'; // 指定影片檔案相對路徑。
-    video.addEventListener('loadedmetadata', () => { // 影片中繼資料成功載入後執行。
-      videoBox.innerHTML = ''; // 清除原本的提示文字。
-      videoBox.appendChild(video); // 將播放器加入畫面。
-    }); // 結束影片載入事件。
-    video.addEventListener('error', () => { /* 影片不存在或載入失敗時保留原本的提示畫面。 */ }); // 監聽影片錯誤。
+    // 04–05 田野影片改用 YouTube iframe，無需本機影音載入程式。
 
     // 06 回到頂端按鈕。
     const backTop = document.getElementById('backTop'); // 取得右下角回頂端按鈕。
