@@ -390,6 +390,9 @@ html.mazu-loading { overflow:hidden; }
 #teach-gallery .teach-dots{display:flex;align-items:center;gap:9px}
 #teach-gallery .teach-dots .hero-dot{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #963f32;background:transparent}
 #teach-gallery .teach-dots .hero-dot.active{background:#963f32}
+</style><style>/* 單元按鈕及閱讀器間距 */
+#textbook .reader{margin-top:12px} #textbook .reader-toolbar{margin:6px 0} #textbook .reader-status{margin:5px 0} #textbook .reader-stage{padding:6px 0}
+#units .unit{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 10px} #units .unit small{grid-column:1} #units .unit h4{grid-column:1;margin:0} #units .unit-open{grid-column:2;grid-row:1/3;border:1px solid var(--red);color:var(--red);background:transparent;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap} #units .unit-open:hover{background:var(--red);color:white} @media(max-width:850px){#units .unit{grid-template-columns:1fr auto}}
 </style></head>
 <body><!-- body 是瀏覽器真正顯示的網頁內容。 -->
 <!-- 首頁載入動畫：沿用原始 Logo 與無文字神轎的八格行走素材。 -->
@@ -567,7 +570,7 @@ html.mazu-loading { overflow:hidden; }
         </div>
         <!-- 互動電子書：只要將 textbook.pdf 放在 index.html 同一層即可。 -->
         <section class="reader" id="ebookReader" aria-label="電子書閱讀器" hidden>
-          <h3 style="text-align:center;margin:0">《跟著媽祖學華語》電子書</h3>
+          <h3 id="bookTitle" style="text-align:center;margin:0">《跟著媽祖學華語》電子書</h3>
           <div class="reader-toolbar">
             <button id="bookPrev" disabled>❮ 上一頁</button>
             <label>頁碼 <input id="bookPage" type="number" min="1" value="1" disabled></label>
@@ -585,14 +588,15 @@ html.mazu-loading { overflow:hidden; }
           <p class="reader-status">拖曳書頁角落即可翻頁；手機可用手指滑動。</p>
           <div class="reader-stage" id="bookStage"><div class="reader-spread" id="bookSpread"></div></div>
         </section>
-        <div id="units" class="unit-grid"><!-- 正式教材七個單元：修改 h4 即可更新單元名稱。 -->
-          <article class="unit"><small>UNIT 01</small><h4>媽祖是誰?</h4></article>
-          <article class="unit"><small>UNIT 02</small><h4>一起去報名吧！</h4></article>
-          <article class="unit"><small>UNIT 03</small><h4>出發去白沙屯！</h4></article>
-          <article class="unit"><small>UNIT 04</small><h4>進香前要知道的事</h4></article>
-          <article class="unit"><small>UNIT 05</small><h4>進香要開始了！</h4></article>
-          <article class="unit"><small>UNIT 06</small><h4>進香路上的休息站</h4></article>
-          <article class="unit"><small>UNIT 07</small><h4>祈求保佑</h4></article>
+        <div id="units" class="unit-grid"><!-- 正式教材八個單元：修改 h4 即可更新單元名稱。 -->
+          <article class="unit"><small>UNIT 01</small><h4>媽祖是誰？</h4><button type="button" class="unit-open" data-book="unit01.pdf" data-title="媽祖是誰？">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 02</small><h4>一起去報名吧！</h4><button type="button" class="unit-open" data-book="unit02.pdf" data-title="一起去報名吧！">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 03</small><h4>出發去白沙屯！</h4><button type="button" class="unit-open" data-book="unit03.pdf" data-title="出發去白沙屯！">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 04</small><h4>進香前要知道的事</h4><button type="button" class="unit-open" data-book="unit04.pdf" data-title="進香前要知道的事">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 05</small><h4>進香要開始了！</h4><button type="button" class="unit-open" data-book="unit05.pdf" data-title="進香要開始了！">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 06</small><h4>進香路上的休息站</h4><button type="button" class="unit-open" data-book="unit06.pdf" data-title="進香路上的休息站">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 07</small><h4>祈求保佑</h4><button type="button" class="unit-open" data-book="unit07.pdf" data-title="祈求保佑">開啟電子書</button></article>
+          <article class="unit"><small>UNIT 08</small><h4>一起回家吧！</h4><button type="button" class="unit-open" data-book="unit08.pdf" data-title="一起回家吧！">開啟電子書</button></article>
         </div>
       </div>
     </section>
@@ -734,7 +738,7 @@ html.mazu-loading { overflow:hidden; }
     const $ = id => document.getElementById(id);
     const reader=$('ebookReader'), stage=$('bookStage'), spread=$('bookSpread');
     const status=$('bookStatus'), field=$('bookPage'), openButton=$('bookOpen');
-    let pdf, flip, loading=false, zoom=1, current=0, ratio=1.414, resizeTimer;
+    let pdf, flip, loading=false, zoom=1, current=0, ratio=1.414, resizeTimer, bookUrl="./textbook.pdf", requestId=0;
     const mobile=matchMedia('(max-width:700px)');
     const controls=['bookPrev','bookNext','bookPage','bookGo','bookMinus','bookPlus'];
     // 固定版本的翻頁函式庫；只在開啟電子書時載入。
@@ -748,7 +752,7 @@ html.mazu-loading { overflow:hidden; }
     const cache=new Map();
     function pageImage(i){
       if(!cache.has(i))cache.set(i,(async()=>{
-        const p=await pdf.getPage(i+1), base=p.getViewport({scale:1});
+        const activePdf=pdf; const p=await activePdf.getPage(i+1), base=p.getViewport({scale:1});
         const viewport=p.getViewport({scale:Math.min(2.5,1500/base.width)});
         const c=document.createElement('canvas');c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
         await p.render({canvasContext:c.getContext('2d'),viewport}).promise;
@@ -778,20 +782,27 @@ html.mazu-loading { overflow:hidden; }
       flip=new window.St.PageFlip(host,{width:w,height:Math.round(w*ratio),size:'fixed',showCover:true,usePortrait:true,startPage:Math.min(current,pdf.numPages-1),drawShadow:true,maxShadowOpacity:.5,flippingTime:850,mobileScrollSupport:false,useMouseEvents:true,showPageCorners:true,autoSize:false});
       flip.loadFromHTML(nodes);flip.on('flip',()=>{update();nearby(current);});nearby(current);update();
     }
-    async function loadBook(){if(loading)return;if(pdf){build();return;}loading=true;status.textContent='正在載入電子書…';
+    async function loadBook(){if(pdf){build();return;}const token=++requestId;loading=true;status.textContent='正在載入電子書…';
       try{const root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';const [lib]=await Promise.all([import(root+'build/pdf.min.mjs'),loadFlip()]);
         lib.GlobalWorkerOptions.workerSrc=root+'build/pdf.worker.min.mjs';
-        const doc=await lib.getDocument({url:'./textbook.pdf',cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/'}).promise;
-        const v=(await doc.getPage(1)).getViewport({scale:1});ratio=v.height/v.width;pdf=doc;field.max=pdf.numPages;controls.forEach(id=>$(id).disabled=false);build();
-      }catch(e){status.textContent='電子書載入失敗，請確認 textbook.pdf 已上傳並檢查網路，或開啟原始 PDF。';console.error(e);}finally{loading=false;}}
+        const doc=await lib.getDocument({url:bookUrl,cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/'}).promise;
+        const v=(await doc.getPage(1)).getViewport({scale:1});if(token!==requestId){doc.destroy();return;}ratio=v.height/v.width;pdf=doc;field.max=pdf.numPages;controls.forEach(id=>$(id).disabled=false);build();
+      }catch(e){if(token===requestId)status.textContent='電子書載入失敗，請確認 PDF 已上傳並檢查網路，或開啟原始 PDF。';console.error(e);}finally{if(token===requestId)loading=false;}}
     $('bookPrev').onclick=()=>flip?.flipPrev();$('bookNext').onclick=()=>flip?.flipNext();
-    function go(){if(flip&&Number.isFinite(field.valueAsNumber)){flip.turnToPage(Math.max(0,Math.min(pdf.numPages-1,Math.trunc(field.valueAsNumber)-1)));update();}}
+    function go(){if(flip&&Number.isFinite(field.valueAsNumber)){flip.turnToPage(Math.max(0,Math.min(pdf.numPages-1,Math.trunc(field.valueAsNumber)-1)));update();build();}}
     $('bookGo').onclick=go;field.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
     $('bookMinus').onclick=()=>{zoom=Math.max(.75,zoom-.25);build();};$('bookPlus').onclick=()=>{zoom=Math.min(2,zoom+.25);build();};
     $('bookFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await reader.requestFullscreen();}catch(e){status.textContent='此瀏覽器不支援全螢幕。';}};
     function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(build,200);}
     window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>{$('bookFull').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';resize();});
-    openButton.onclick=()=>{reader.hidden=false;openButton.setAttribute('aria-expanded','true');reader.scrollIntoView({behavior:'smooth'});loadBook();};
+    // 全書與八個單元共用閱讀器，切換時清除舊書頁與快取。
+    function selectBook(url,title){
+      if(bookUrl!==url || loading){++requestId;if(flip){flip.destroy();flip=null;}if(pdf){pdf.destroy();pdf=null;}cache.clear();stage.replaceChildren();current=0;zoom=1;bookUrl=url;controls.forEach(id=>$(id).disabled=true);}
+      $('bookTitle').textContent=title;reader.querySelectorAll('a').forEach(a=>a.href=url);
+      reader.hidden=false;openButton.setAttribute('aria-expanded','true');reader.scrollIntoView({behavior:'smooth'});loadBook();
+    }
+    openButton.onclick=()=>selectBook('./textbook.pdf','《跟著媽祖學華語》電子書');
+    document.querySelectorAll('.unit-open').forEach(btn=>btn.onclick=()=>selectBook('./'+btn.dataset.book,btn.dataset.title));
     $('bookClose').onclick=async()=>{if(document.fullscreenElement===reader)try{await document.exitFullscreen();}catch(e){}reader.hidden=true;openButton.setAttribute('aria-expanded','false');openButton.focus({preventScroll:true});$('textbook').scrollIntoView({behavior:'smooth'});};
   </script>
 
