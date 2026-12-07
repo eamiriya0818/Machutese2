@@ -733,12 +733,20 @@ html.mazu-loading { overflow:hidden; }
   </script>
 
   <!-- PDF.js 即時繪製 PDF；StPageFlip 提供可拖曳的紙張翻頁。 -->
-  <script type="module">
+  <script>
+  (()=>{
     const $ = id => document.getElementById(id);
     const reader=$('ebookReader'), stage=$('bookStage'), spread=$('bookSpread');
     const status=$('bookStatus'), field=$('bookPage'), openButton=$('bookOpen');
     let pdf, flip, loading=false, zoom=1, current=0, ratio=1.414, resizeTimer, bookUrl="./textbook.pdf", requestId=0;
-    const mobile=matchMedia('(max-width:700px)');
+    const mobile={matches:matchMedia('(max-width:850px), (pointer:coarse)').matches};
+    let renderId=0, mobileTask=null, legacyPromise;
+    function legacy(){if(!legacyPromise)legacyPromise=new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';tag.onload=()=>resolve(window.pdfjsLib);tag.onerror=()=>{legacyPromise=null;tag.remove();reject(new Error('PDF library unavailable'));};document.head.append(tag);});return legacyPromise;}
+    async function single(){if(!pdf||reader.hidden)return;const token=++renderId, doc=pdf; if(mobileTask)mobileTask.cancel();
+      field.value=current+1;$('bookTotal').textContent='/ '+doc.numPages;$('bookZoom').textContent=Math.round(zoom*100)+'%';$('bookPrev').disabled=current===0;$('bookNext').disabled=current>=doc.numPages-1;$('bookMinus').disabled=zoom<=.75;$('bookPlus').disabled=zoom>=2;status.textContent='正在載入第 '+(current+1)+' 頁…';
+      try{const page=await doc.getPage(current+1);if(token!==renderId||doc!==pdf)return;const base=page.getViewport({scale:1}), width=Math.max(120,stage.clientWidth-12)*zoom, scale=Math.min(1200,width*Math.min(devicePixelRatio||1,2))/base.width, viewport=page.getViewport({scale});const c=document.createElement('canvas');c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);c.style.cssText='display:block;margin:auto;width:'+width+'px;height:auto;max-width:none;background:white';mobileTask=page.render({canvasContext:c.getContext('2d'),viewport});await mobileTask.promise;if(token!==renderId||doc!==pdf)return;stage.replaceChildren(c);status.textContent='第 '+(current+1)+' 頁，共 '+doc.numPages+' 頁';}catch(e){if(token===renderId&&e.name!=='RenderingCancelledException')status.textContent='頁面載入失敗，請點選上方「開啟 PDF」。';}}
+    function move(n){if(!pdf)return;current=Math.max(0,Math.min(pdf.numPages-1,current+n));single();}
+    let touchX=0,touchY=0;stage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});stage.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-touchX,y=e.changedTouches[0].clientY-touchY;if(mobile.matches&&zoom<=1&&Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)move(x<0?1:-1);},{passive:true});
     const controls=['bookPrev','bookNext','bookPage','bookGo','bookMinus','bookPlus'];
     // 固定版本的翻頁函式庫；只在開啟電子書時載入。
     function loadFlip(){
@@ -768,6 +776,7 @@ html.mazu-loading { overflow:hidden; }
     }
     function build(){
       if(!pdf||reader.hidden)return;
+      if(mobile.matches){single();return;}
       if(flip){current=flip.getCurrentPageIndex();flip.destroy();flip=null;}
       // destroy 可能移除原本的容器，因此每次重建新的書本節點。
       stage.replaceChildren();const host=document.createElement('div');host.className='reader-spread';stage.append(host);
@@ -782,13 +791,13 @@ html.mazu-loading { overflow:hidden; }
       flip.loadFromHTML(nodes);flip.on('flip',()=>{update();nearby(current);});nearby(current);update();
     }
     async function loadBook(){if(pdf){build();return;}const token=++requestId;loading=true;status.textContent='正在載入電子書…';
-      try{const root='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';const [lib]=await Promise.all([import(root+'build/pdf.min.mjs'),loadFlip()]);
-        lib.GlobalWorkerOptions.workerSrc=root+'build/pdf.worker.min.mjs';
-        const doc=await lib.getDocument({url:bookUrl,cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/'}).promise;
+      try{const root='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+(mobile.matches?'3.11.174':'4.10.38')+'/';const lib=mobile.matches?await legacy():(await Promise.all([import(root+'build/pdf.min.mjs'),loadFlip()]))[0];
+        lib.GlobalWorkerOptions.workerSrc=root+(mobile.matches?'build/pdf.worker.min.js':'build/pdf.worker.min.mjs');
+        const doc=await lib.getDocument({url:bookUrl,cMapUrl:root+'cmaps/',cMapPacked:true,isEvalSupported:false,standardFontDataUrl:root+'standard_fonts/'}).promise;
         const v=(await doc.getPage(1)).getViewport({scale:1});if(token!==requestId){doc.destroy();return;}ratio=v.height/v.width;pdf=doc;field.max=pdf.numPages;controls.forEach(id=>$(id).disabled=false);build();
       }catch(e){if(token===requestId)status.textContent='電子書載入失敗，請確認 PDF 已上傳並檢查網路，或開啟原始 PDF。';console.error(e);}finally{if(token===requestId)loading=false;}}
-    $('bookPrev').onclick=()=>flip?.flipPrev();$('bookNext').onclick=()=>flip?.flipNext();
-    function go(){if(flip&&Number.isFinite(field.valueAsNumber)){flip.turnToPage(Math.max(0,Math.min(pdf.numPages-1,Math.trunc(field.valueAsNumber)-1)));update();build();}}
+    $('bookPrev').onclick=()=>mobile.matches?move(-1):flip?.flipPrev();$('bookNext').onclick=()=>mobile.matches?move(1):flip?.flipNext();
+    function go(){if(mobile.matches&&pdf&&Number.isFinite(field.valueAsNumber)){current=Math.max(0,Math.min(pdf.numPages-1,Math.trunc(field.valueAsNumber)-1));single();return;}if(flip&&Number.isFinite(field.valueAsNumber)){flip.turnToPage(Math.max(0,Math.min(pdf.numPages-1,Math.trunc(field.valueAsNumber)-1)));update();build();}}
     $('bookGo').onclick=go;field.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
     $('bookMinus').onclick=()=>{zoom=Math.max(.75,zoom-.25);build();};$('bookPlus').onclick=()=>{zoom=Math.min(2,zoom+.25);build();};
     $('bookFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await reader.requestFullscreen();}catch(e){status.textContent='此瀏覽器不支援全螢幕。';}};
@@ -796,13 +805,16 @@ html.mazu-loading { overflow:hidden; }
     window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>{$('bookFull').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';resize();});
     // 全書與八個單元共用閱讀器，切換時清除舊書頁與快取。
     function selectBook(url,title){
-      if(bookUrl!==url || loading){++requestId;if(flip){flip.destroy();flip=null;}if(pdf){pdf.destroy();pdf=null;}cache.clear();stage.replaceChildren();current=0;zoom=1;bookUrl=url;controls.forEach(id=>$(id).disabled=true);}
+      if(bookUrl!==url || loading){++requestId;++renderId;if(mobileTask)mobileTask.cancel();if(flip){flip.destroy();flip=null;}if(pdf){pdf.destroy();pdf=null;}cache.clear();stage.replaceChildren();current=0;zoom=1;bookUrl=url;controls.forEach(id=>$(id).disabled=true);}
       $('bookTitle').textContent=title;reader.querySelectorAll('a').forEach(a=>a.href=url);
       reader.hidden=false;openButton.setAttribute('aria-expanded','true');reader.scrollIntoView({behavior:'smooth'});loadBook();
     }
+    if(mobile.matches){reader.querySelectorAll('.reader-status')[1].textContent='左右滑動或使用按鈕切換頁面。';}
     openButton.onclick=()=>selectBook('./textbook.pdf','《跟著媽祖學華語》電子書');
     document.querySelectorAll('.unit-open').forEach(btn=>btn.onclick=()=>selectBook('./'+btn.dataset.book,btn.dataset.title));
     $('bookClose').onclick=async()=>{if(document.fullscreenElement===reader)try{await document.exitFullscreen();}catch(e){}reader.hidden=true;openButton.setAttribute('aria-expanded','false');openButton.focus({preventScroll:true});$('textbook').scrollIntoView({behavior:'smooth'});};
+  
+  })();
   </script>
 
 <script>
